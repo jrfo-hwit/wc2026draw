@@ -1,0 +1,2267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIFA World Cup 2026 Draw Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 3px solid #fff;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        button {
+            background: #00d084;
+            color: #fff;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #00b870;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,208,132,0.4);
+        }
+
+        button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #fullDrawBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        #fullDrawBtn:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #63408a 100%);
+            box-shadow: 0 5px 15px rgba(102,126,234,0.4);
+        }
+
+        #resetBtn {
+            background: #e74c3c;
+        }
+
+        #resetBtn:hover {
+            background: #c0392b;
+            box-shadow: 0 5px 15px rgba(231,76,60,0.4);
+        }
+
+        .pots-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .pot {
+            background: rgba(255,255,255,0.15);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .pot h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .pot-1 { border-top: 4px solid #FFD700; }
+        .pot-2 { border-top: 4px solid #C0C0C0; }
+        .pot-3 { border-top: 4px solid #CD7F32; }
+        .pot-4 { border-top: 4px solid #4A90E2; }
+
+        .team-list {
+            list-style: none;
+        }
+
+        .team-list li {
+            padding: 8px;
+            margin: 5px 0;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            font-size: 0.95em;
+        }
+
+        .groups-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .group {
+            background: rgba(255,255,255,0.15);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .group h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #FFD700;
+        }
+
+        .group-teams {
+            list-style: none;
+        }
+
+        .group-teams li {
+            padding: 10px;
+            margin: 8px 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            border-left: 4px solid;
+        }
+
+        .from-pot-1 { border-left-color: #FFD700; }
+        .from-pot-2 { border-left-color: #C0C0C0; }
+        .from-pot-3 { border-left-color: #CD7F32; }
+        .from-pot-4 { border-left-color: #4A90E2; }
+
+        .host-team {
+            font-weight: bold;
+            background: rgba(0,208,132,0.3) !important;
+        }
+
+        .rules {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .rules h2 {
+            margin-bottom: 15px;
+            color: #FFD700;
+        }
+
+        .rules ul {
+            list-style-position: inside;
+            line-height: 1.8;
+        }
+
+        .draw-animation {
+            text-align: center;
+            padding: 20px;
+            font-size: 1.5em;
+            color: #FFD700;
+            min-height: 60px;
+        }
+
+        .confederation-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            margin-left: 5px;
+            font-weight: bold;
+        }
+
+        .uefa { background: #003399; }
+        .conmebol { background: #DC143C; }
+        .concacaf { background: #00A859; }
+        .caf { background: #FFD700; color: #000; }
+        .afc { background: #FF4500; }
+        .ofc { background: #4169E1; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .drawing {
+            animation: pulse 1s infinite;
+        }
+
+        .error-message {
+            background: rgba(255,0,0,0.3);
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border-left: 4px solid #ff0000;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8em; }
+            .pots-display, .groups-display {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Simulation Statistics Styles */
+        .simulation-stats {
+            margin-top: 40px;
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .stats-summary {
+            background: rgba(0,208,132,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .stats-summary h3 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            color: #FFD700;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .group-stats {
+            background: rgba(255,255,255,0.15);
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .group-stats h4 {
+            color: #FFD700;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            text-align: center;
+        }
+
+        .team-probability {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+            padding: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+        }
+
+        .team-probability .team-name {
+            flex: 1;
+            font-weight: bold;
+        }
+
+        .team-probability .probability {
+            color: #FFD700;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .probability-bar {
+            height: 20px;
+            background: rgba(0,208,132,0.3);
+            border-radius: 10px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+
+        .probability-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d084 0%, #00f0a0 100%);
+            transition: width 0.3s;
+        }
+
+        .most-likely-badge {
+            background: gold;
+            color: #000;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-size: 0.85em;
+            margin-left: 5px;
+        }
+
+        .progress-container {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 30px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Knockout Stage Styles */
+        .knockout-stage {
+            margin-top: 40px;
+        }
+
+        .standings-group {
+            background: rgba(255,255,255,0.15);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .standings-group h4 {
+            color: #FFD700;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .clickable-team {
+            position: relative;
+            user-select: none;
+        }
+
+        .clickable-team:hover {
+            transform: translateX(5px);
+        }
+
+        .clickable-team.selected {
+            font-weight: bold;
+        }
+
+        .selection-badge {
+            white-space: nowrap;
+        }
+
+        .team-selector {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+        }
+
+        .team-selector label {
+            width: 80px;
+            font-weight: bold;
+            color: #FFD700;
+        }
+
+        .team-selector select {
+            flex: 1;
+            padding: 8px;
+            font-size: 1em;
+            border-radius: 5px;
+            border: 2px solid #00d084;
+            background: rgba(255,255,255,0.9);
+            cursor: pointer;
+        }
+
+        .team-selector select:focus {
+            outline: none;
+            border-color: #FFD700;
+        }
+
+        .bracket-container {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .round-section {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .round-section h3 {
+            text-align: center;
+            color: #FFD700;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .matches-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .match-card {
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 15px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .match-card.completed {
+            border-color: #00d084;
+        }
+
+        .match-header {
+            text-align: center;
+            color: #FFD700;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .match-teams {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .match-team {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .match-team:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .match-team.selected {
+            background: rgba(0,208,132,0.3);
+            border-color: #00d084;
+        }
+
+        .match-team.eliminated {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .match-team-name {
+            flex: 1;
+            font-weight: bold;
+        }
+
+        .match-team-badge {
+            margin-left: 10px;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.85em;
+        }
+
+        .winner-display {
+            text-align: center;
+            margin-top: 30px;
+            padding: 30px;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            border-radius: 15px;
+            color: #000;
+        }
+
+        .winner-display h2 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+        }
+
+        .winner-display .podium {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .podium-place {
+            padding: 20px;
+            border-radius: 10px;
+            min-width: 150px;
+        }
+
+        .podium-place.first {
+            background: gold;
+            font-size: 1.3em;
+        }
+
+        .podium-place.second {
+            background: silver;
+        }
+
+        .podium-place.third {
+            background: #CD7F32;
+        }
+
+        .podium-place.fourth {
+            background: #8B8B8B;
+        }
+
+        @media (max-width: 768px) {
+            .winner-display .podium {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏆 FIFA World Cup 2026 Draw Simulator</h1>
+            <p class="subtitle">Canada • Mexico • USA | 48 Teams | 12 Groups</p>
+        </header>
+
+        <div class="rules">
+            <h2>📋 Official FIFA Draw Procedures</h2>
+            <ul>
+                <li><strong>Format:</strong> 48 teams divided into 12 groups (A-L) of 4 teams each</li>
+                <li><strong>4 Pots:</strong> 12 teams per pot, with one team from each pot per group</li>
+                <li><strong>Host Assignment:</strong> Mexico (Group A), Canada (Group B), USA (Group D) - pre-assigned to position 1</li>
+                <li><strong>Pot 1:</strong> Hosts + top 9 ranked teams (based on FIFA World Ranking of 19 Nov 2025)</li>
+                <li><strong>Pathway Balance:</strong> Top 4 ranked teams placed to ensure balanced brackets:
+                    <ul style="margin-left: 20px; margin-top: 5px;">
+                        <li>Ranks 1 & 2 (Spain & Argentina) placed in opposite pathways</li>
+                        <li>Ranks 3 & 4 (France & England) placed in opposite pathways</li>
+                        <li>Pathway 1: Groups A-F | Pathway 2: Groups G-L</li>
+                    </ul>
+                </li>
+                <li><strong>Confederation Constraints:</strong>
+                    <ul style="margin-left: 20px; margin-top: 5px;">
+                        <li>No two teams from same confederation in one group (except UEFA)</li>
+                        <li>UEFA has 16 teams → exactly 4 groups will have 2 UEFA teams, 8 groups will have 1 UEFA team</li>
+                        <li>FIFA Playoff placeholders apply confederation restrictions to all possible teams in the pathway</li>
+                    </ul>
+                </li>
+                <li><strong>Position Pattern:</strong> Each pot has a predetermined position pattern per group (see Appendix B of official document)</li>
+                <li><strong>Draw Order:</strong> Hosts drawn first (Mexico→Canada→USA), then remaining Pot 1, then Pot 2, then Pot 3, then Pot 4</li>
+            </ul>
+        </div>
+
+        <div class="controls">
+            <button id="drawBtn" onclick="startDraw()">🎲 Start Draw (Step-by-Step)</button>
+            <div id="simulationControls" style="display: inline-block; margin: 5px;">
+                <label for="simCount" style="margin-right: 10px; font-weight: bold;">Simulations:</label>
+                <input type="number" id="simCount" min="1" max="10000" value="1000" 
+                       style="width: 100px; padding: 8px; font-size: 1em; border-radius: 5px; border: 2px solid #00d084;">
+                <button id="fullDrawBtn" onclick="startMultipleSimulations()" style="margin-left: 10px;">⚡ Run Simulations</button>
+            </div>
+            <button id="resetBtn" onclick="resetDraw()">🔄 Reset</button>
+            <button id="stepBtn" onclick="drawNextTeam()" style="display:none;">➡️ Draw Next Team</button>
+            <button id="knockoutBtn" onclick="startKnockoutStage()" style="display:none; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">🏆 Start Knockout Stage</button>
+        </div>
+
+        <div class="draw-animation" id="drawAnimation"></div>
+
+        <div class="pots-display" id="potsDisplay"></div>
+
+        <div class="groups-display" id="groupsDisplay"></div>
+
+        <div class="simulation-stats" id="simulationStats" style="display:none;">
+            <h2 style="text-align: center; font-size: 2em; margin: 30px 0 20px 0; color: #FFD700;">📊 Simulation Statistics</h2>
+            <div id="statsContent"></div>
+        </div>
+
+        <div class="knockout-stage" id="knockoutStage" style="display:none;">
+            <h2 style="text-align: center; font-size: 2em; margin: 30px 0 20px 0; color: #FFD700;">🏆 Knockout Stage</h2>
+            
+            <div id="groupStandingsSection" style="display:none;">
+                <h3 style="text-align: center; color: #FFD700; margin: 20px 0;">📊 Select Group Standings (1st, 2nd, Best 3rd)</h3>
+                <div id="groupStandingsDisplay"></div>
+                <div style="text-align: center; margin: 20px 0;">
+                    <button onclick="confirmGroupStandings()" style="background: #00d084; padding: 15px 40px; font-size: 1.2em;">✓ Confirm Standings & Generate Round of 32</button>
+                </div>
+            </div>
+
+            <div id="knockoutBracketSection" style="display:none;">
+                <div id="knockoutBracketDisplay"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Team data with confederations - EXACT order from FIFA official document
+        const teams = {
+            pot1: [
+                { name: 'Canada', conf: 'CONCACAF', host: true, preassigned: 'B', rank: 'host' },
+                { name: 'Mexico', conf: 'CONCACAF', host: true, preassigned: 'A', rank: 'host' },
+                { name: 'USA', conf: 'CONCACAF', host: true, preassigned: 'D', rank: 'host' },
+                { name: 'Spain', conf: 'UEFA', rank: 1 },
+                { name: 'Argentina', conf: 'CONMEBOL', rank: 2 },
+                { name: 'France', conf: 'UEFA', rank: 3 },
+                { name: 'England', conf: 'UEFA', rank: 4 },
+                { name: 'Brazil', conf: 'CONMEBOL', rank: 5 },
+                { name: 'Portugal', conf: 'UEFA', rank: 6 },
+                { name: 'Netherlands', conf: 'UEFA', rank: 7 },
+                { name: 'Belgium', conf: 'UEFA', rank: 8 },
+                { name: 'Germany', conf: 'UEFA', rank: 9 }
+            ],
+            pot2: [
+                { name: 'Croatia', conf: 'UEFA' },
+                { name: 'Morocco', conf: 'CAF' },
+                { name: 'Colombia', conf: 'CONMEBOL' },
+                { name: 'Uruguay', conf: 'CONMEBOL' },
+                { name: 'Switzerland', conf: 'UEFA' },
+                { name: 'Japan', conf: 'AFC' },
+                { name: 'Senegal', conf: 'CAF' },
+                { name: 'IR Iran', conf: 'AFC' },
+                { name: 'Korea Republic', conf: 'AFC' },
+                { name: 'Ecuador', conf: 'CONMEBOL' },
+                { name: 'Austria', conf: 'UEFA' },
+                { name: 'Australia', conf: 'AFC' }
+            ],
+            pot3: [
+                { name: 'Norway', conf: 'UEFA' },
+                { name: 'Panama', conf: 'CONCACAF' },
+                { name: 'Egypt', conf: 'CAF' },
+                { name: 'Algeria', conf: 'CAF' },
+                { name: 'Scotland', conf: 'UEFA' },
+                { name: 'Paraguay', conf: 'CONMEBOL' },
+                { name: 'Tunisia', conf: 'CAF' },
+                { name: 'Côte d\'Ivoire', conf: 'CAF' },
+                { name: 'Uzbekistan', conf: 'AFC' },
+                { name: 'Qatar', conf: 'AFC' },
+                { name: 'Saudi Arabia', conf: 'AFC' },
+                { name: 'South Africa', conf: 'CAF' }
+            ],
+            pot4: [
+                { name: 'Jordan', conf: 'AFC' },
+                { name: 'Cabo Verde', conf: 'CAF' },
+                { name: 'Ghana', conf: 'CAF' },
+                { name: 'Curaçao', conf: 'CONCACAF' },
+                { name: 'Haiti', conf: 'CONCACAF' },
+                { name: 'New Zealand', conf: 'OFC' },
+                { name: 'UEFA Playoff A (ITA/NIR/WAL/BIH)', conf: 'UEFA', placeholder: true, playoffConfs: ['UEFA'] },
+                { name: 'UEFA Playoff B (UKR/SWE/POL/ALB)', conf: 'UEFA', placeholder: true, playoffConfs: ['UEFA'] },
+                { name: 'UEFA Playoff C (TUR/ROU/SVK/KOS)', conf: 'UEFA', placeholder: true, playoffConfs: ['UEFA'] },
+                { name: 'UEFA Playoff D (DEN/MKD/CZE/IRL)', conf: 'UEFA', placeholder: true, playoffConfs: ['UEFA'] },
+                { name: 'FIFA Playoff 1 (NCL/JAM/COD)', conf: 'MULTI', placeholder: true, playoffConfs: ['OFC', 'CONCACAF', 'CAF'] },
+                { name: 'FIFA Playoff 2 (BOL/SUR/IRQ)', conf: 'MULTI', placeholder: true, playoffConfs: ['CONMEBOL', 'CONCACAF', 'AFC'] }
+            ]
+        };
+
+        // Position allocation pattern from Appendix B of official FIFA document
+        const positionPattern = {
+            A: { pot1: 1, pot2: 3, pot3: 2, pot4: 4 },
+            B: { pot1: 1, pot2: 4, pot3: 3, pot4: 2 },
+            C: { pot1: 1, pot2: 2, pot3: 4, pot4: 3 },
+            D: { pot1: 1, pot2: 3, pot3: 2, pot4: 4 },
+            E: { pot1: 1, pot2: 4, pot3: 3, pot4: 2 },
+            F: { pot1: 1, pot2: 2, pot3: 4, pot4: 3 },
+            G: { pot1: 1, pot2: 3, pot3: 2, pot4: 4 },
+            H: { pot1: 1, pot2: 4, pot3: 3, pot4: 2 },
+            I: { pot1: 1, pot2: 2, pot3: 4, pot4: 3 },
+            J: { pot1: 1, pot2: 3, pot3: 2, pot4: 4 },
+            K: { pot1: 1, pot2: 4, pot3: 3, pot4: 2 },
+            L: { pot1: 1, pot2: 2, pot3: 4, pot4: 3 }
+        };
+
+        // Pathways for bracket balance (Appendix A)
+        const pathway1 = ['A', 'B', 'C', 'D', 'E', 'F'];
+        const pathway2 = ['G', 'H', 'I', 'J', 'K', 'L'];
+
+        let groups = {
+            A: [], B: [], C: [], D: [], E: [], F: [],
+            G: [], H: [], I: [], J: [], K: [], L: []
+        };
+
+        let availableTeams = {};
+        let currentPot = 1;
+        let isDrawing = false;
+        let fullDrawMode = false;
+        let drawInterval = null;
+        let pot1DrawnTeams = [];
+        let uefaCountPerGroup = {};
+
+        // Simulation statistics
+        let simulationStats = {
+            totalSimulations: 0,
+            groupOccurrences: {}, // { 'A': { 'Spain': 150, 'Brazil': 200, ... }, ... }
+            isRunningSimulations: false
+        };
+
+        // Knockout stage variables
+        let knockoutStage = {
+            groupStandings: {},
+            roundOf32: [],
+            roundOf16: [],
+            quarterFinals: [],
+            semiFinals: [],
+            thirdPlace: null,
+            final: null,
+            winner: null,
+            runnerUp: null,
+            third: null,
+            fourth: null
+        };
+
+        let currentKnockoutRound = null; // 'r32', 'r16', 'qf', 'sf', 'third', 'final'
+
+        function initializeGroups() {
+            groups = {
+                A: [], B: [], C: [], D: [], E: [], F: [],
+                G: [], H: [], I: [], J: [], K: [], L: []
+            };
+            
+            // Pre-assign hosts to position 1 in their groups
+            const mexico = teams.pot1.find(t => t.name === 'Mexico');
+            const canada = teams.pot1.find(t => t.name === 'Canada');
+            const usa = teams.pot1.find(t => t.name === 'USA');
+            
+            groups.A.push({ ...mexico, fromPot: 1, position: 1 });
+            groups.B.push({ ...canada, fromPot: 1, position: 1 });
+            groups.D.push({ ...usa, fromPot: 1, position: 1 });
+
+            // Initialize UEFA count tracker
+            uefaCountPerGroup = {
+                A: 0, B: 0, C: 0, D: 0, E: 0, F: 0,
+                G: 0, H: 0, I: 0, J: 0, K: 0, L: 0
+            };
+            
+            // Initialize pot1 drawn teams tracker
+            pot1DrawnTeams = [];
+        }
+
+        function resetDraw() {
+            // Clear any ongoing automatic draw
+            if (drawInterval) {
+                clearInterval(drawInterval);
+                drawInterval = null;
+            }
+            
+            initializeGroups();
+            availableTeams = JSON.parse(JSON.stringify(teams));
+            currentPot = 1;
+            pot1DrawnTeams = [];
+            isDrawing = false;
+            fullDrawMode = false;
+            
+            // Reset simulation statistics
+            simulationStats = {
+                totalSimulations: 0,
+                groupOccurrences: {},
+                isRunningSimulations: false
+            };
+            
+            // Reset knockout stage
+            knockoutStage = {
+                groupStandings: {},
+                roundOf32: [],
+                roundOf16: [],
+                quarterFinals: [],
+                semiFinals: [],
+                thirdPlace: null,
+                final: null,
+                winner: null,
+                runnerUp: null,
+                third: null,
+                fourth: null
+            };
+            currentKnockoutRound = null;
+            
+            // Reset group selections for knockout
+            if (window.groupSelections) {
+                window.groupSelections = {};
+            }
+            if (window.thirdPlaceCount !== undefined) {
+                window.thirdPlaceCount = 0;
+            }
+            
+            // Show/hide appropriate elements
+            document.getElementById('potsDisplay').style.display = 'grid';
+            document.getElementById('drawAnimation').style.display = 'block';
+            document.getElementById('drawAnimation').innerHTML = '';
+            document.getElementById('drawBtn').style.display = 'inline-block';
+            document.getElementById('simulationControls').style.display = 'inline-block';
+            document.getElementById('stepBtn').style.display = 'none';
+            document.getElementById('knockoutBtn').style.display = 'none';
+            document.getElementById('drawBtn').disabled = false;
+            document.getElementById('resetBtn').disabled = false;
+            document.getElementById('resetBtn').innerHTML = '🔄 Reset';
+            document.getElementById('resetBtn').onclick = function() { resetDraw(); };
+            
+            // Hide simulation stats and knockout stage
+            document.getElementById('simulationStats').style.display = 'none';
+            document.getElementById('knockoutStage').style.display = 'none';
+            
+            // Reset UEFA count tracking
+            Object.keys(groups).forEach(g => {
+                uefaCountPerGroup[g] = 0;
+            });
+            
+            displayPots();
+            displayGroups();
+        }
+
+        function displayPots() {
+            const container = document.getElementById('potsDisplay');
+            container.innerHTML = '';
+
+            ['pot1', 'pot2', 'pot3', 'pot4'].forEach((potName, index) => {
+                const potDiv = document.createElement('div');
+                potDiv.className = `pot pot-${index + 1}`;
+                
+                const title = document.createElement('h3');
+                title.textContent = `Pot ${index + 1}`;
+                potDiv.appendChild(title);
+
+                const teamList = document.createElement('ul');
+                teamList.className = 'team-list';
+
+                availableTeams[potName].forEach(team => {
+                    const li = document.createElement('li');
+                    
+                    let teamDisplay = team.name;
+                    if (index === 0 && team.rank !== 'host') {
+                        teamDisplay = `${team.name} <span style="opacity: 0.7;">(#${team.rank})</span>`;
+                    }
+                    
+                    const confBadgeClass = team.conf === 'MULTI' ? 'uefa' : team.conf.toLowerCase();
+                    const confDisplay = team.conf === 'MULTI' ? 'PLAYOFF' : team.conf;
+                    
+                    li.innerHTML = `${teamDisplay} <span class="confederation-badge ${confBadgeClass}">${confDisplay}</span>`;
+                    
+                    if (team.host) {
+                        li.classList.add('host-team');
+                        if (team.preassigned) {
+                            li.innerHTML += ` → Group ${team.preassigned} 🏠`;
+                        }
+                    }
+                    
+                    if (team.placeholder) {
+                        li.style.fontStyle = 'italic';
+                        li.style.opacity = '0.85';
+                    }
+                    
+                    teamList.appendChild(li);
+                });
+
+                potDiv.appendChild(teamList);
+                container.appendChild(potDiv);
+            });
+        }
+
+        function displayGroups() {
+            const container = document.getElementById('groupsDisplay');
+            container.innerHTML = '';
+
+            Object.keys(groups).forEach(groupLetter => {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'group';
+
+                const title = document.createElement('h3');
+                title.textContent = `Group ${groupLetter}`;
+                groupDiv.appendChild(title);
+
+                const teamList = document.createElement('ul');
+                teamList.className = 'group-teams';
+
+                // Sort teams by position
+                const sortedTeams = [...groups[groupLetter]].sort((a, b) => a.position - b.position);
+
+                sortedTeams.forEach(team => {
+                    const li = document.createElement('li');
+                    li.className = `from-pot-${team.fromPot}`;
+                    if (team.host) {
+                        li.classList.add('host-team');
+                    }
+                    
+                    const confBadgeClass = team.conf === 'MULTI' ? 'uefa' : team.conf.toLowerCase();
+                    const confDisplay = team.conf === 'MULTI' ? 'PLAYOFF' : team.conf;
+                    
+                    let probabilityText = '';
+                    if (team.probability) {
+                        probabilityText = ` <span style="color: #FFD700; font-weight: bold;">(${team.probability}%)</span>`;
+                    }
+                    
+                    li.innerHTML = `
+                        <strong>Pos ${team.position}:</strong> ${team.name} 
+                        <span class="confederation-badge ${confBadgeClass}">${confDisplay}</span>${probabilityText}
+                    `;
+                    teamList.appendChild(li);
+                });
+
+                groupDiv.appendChild(teamList);
+                container.appendChild(groupDiv);
+            });
+        }
+
+        function canPlaceTeamInGroup(team, groupLetter) {
+            const group = groups[groupLetter];
+            
+            // Handle FIFA playoff placeholders - they have multiple possible confederations
+            if (team.conf === 'MULTI' && team.playoffConfs) {
+                // Check if any of the possible confederations would violate the rule
+                for (const possibleConf of team.playoffConfs) {
+                    if (possibleConf === 'UEFA') continue; // UEFA can have 2 teams
+                    
+                    // If this group already has a team from any of the possible confederations
+                    // (except UEFA), we cannot place this placeholder here
+                    if (group.some(t => {
+                        if (t.conf === possibleConf) return true;
+                        // Also check if there's another placeholder that could be from this conf
+                        if (t.conf === 'MULTI' && t.playoffConfs && t.playoffConfs.includes(possibleConf)) {
+                            return true;
+                        }
+                        return false;
+                    })) {
+                        // Continue checking - only reject if ALL possible confederations are blocked
+                        continue;
+                    }
+                }
+                // At least one confederation option is available
+            } else if (team.conf !== 'UEFA') {
+                // Non-UEFA teams (and non-MULTI) cannot be in same group
+                if (group.some(t => {
+                    if (t.conf === team.conf) return true;
+                    // Check if any MULTI placeholder includes this confederation
+                    if (t.conf === 'MULTI' && t.playoffConfs && t.playoffConfs.includes(team.conf)) {
+                        return true;
+                    }
+                    return false;
+                })) {
+                    return false;
+                }
+            } else if (team.conf === 'UEFA') {
+                // UEFA: maximum 2 teams per group
+                const uefaCount = group.filter(t => t.conf === 'UEFA').length;
+                if (uefaCount >= 2) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        function getAvailableGroups(team) {
+            const groupLetters = Object.keys(groups);
+            const available = [];
+
+            for (const letter of groupLetters) {
+                const group = groups[letter];
+                
+                // Get the position this pot should fill
+                const expectedPosition = positionPattern[letter][`pot${currentPot}`];
+                
+                // Check if this position is already filled
+                if (group.some(t => t.position === expectedPosition)) {
+                    continue;
+                }
+
+                // Check confederation rules
+                if (canPlaceTeamInGroup(team, letter)) {
+                    available.push(letter);
+                }
+            }
+
+            return available;
+        }
+
+        function placeTeamInGroup(team, groupLetter) {
+            const position = positionPattern[groupLetter][`pot${currentPot}`];
+            groups[groupLetter].push({ ...team, fromPot: currentPot, position: position });
+            if (team.conf === 'UEFA') {
+                uefaCountPerGroup[groupLetter]++;
+            }
+        }
+
+        function drawNextTeam() {
+            if (currentPot > 4) {
+                document.getElementById('drawAnimation').innerHTML = '🎉 Draw Complete! 🎉';
+                document.getElementById('stepBtn').style.display = 'none';
+                document.getElementById('knockoutBtn').style.display = 'inline-block';
+                // Re-show draw controls for next simulation
+                document.getElementById('drawBtn').style.display = 'inline-block';
+                document.getElementById('simulationControls').style.display = 'inline-block';
+                if (fullDrawMode) {
+                    document.getElementById('resetBtn').innerHTML = '🔄 Reset';
+                    document.getElementById('resetBtn').onclick = function() { resetDraw(); };
+                }
+                return;
+            }
+
+            const potName = `pot${currentPot}`;
+            const remainingTeams = availableTeams[potName].filter(t => !t.preassigned);
+
+            if (remainingTeams.length === 0) {
+                currentPot++;
+                if (currentPot <= 4) {
+                    document.getElementById('drawAnimation').innerHTML = `<div style="font-size: 1.8em; margin: 20px 0;">📦 Moving to Pot ${currentPot}...</div>`;
+                    if (fullDrawMode) {
+                        setTimeout(drawNextTeam, 800);
+                    }
+                } else {
+                    document.getElementById('drawAnimation').innerHTML = '🎉 Draw Complete! 🎉';
+                    document.getElementById('stepBtn').style.display = 'none';
+                    document.getElementById('knockoutBtn').style.display = 'inline-block';
+                    // Re-show draw controls for next simulation
+                    document.getElementById('drawBtn').style.display = 'inline-block';
+                    document.getElementById('simulationControls').style.display = 'inline-block';
+                    if (fullDrawMode) {
+                        document.getElementById('resetBtn').innerHTML = '🔄 Reset';
+                        document.getElementById('resetBtn').onclick = function() { resetDraw(); };
+                    }
+                }
+                return;
+            }
+
+            let team;
+            let availableGroups;
+            let selectedGroup;
+            let maxAttempts = 100; // Prevent infinite loops
+            let attempts = 0;
+
+            // Special handling for Pot 1 - Follow FIFA pathway constraints
+            if (currentPot === 1) {
+                // Rank 1 and 2 must be in opposite pathways
+                if (!pot1DrawnTeams.some(t => t.rank === 1 || t.rank === 2)) {
+                    // Draw one of the top 2 teams (Spain or Argentina)
+                    const top2 = remainingTeams.filter(t => t.rank === 1 || t.rank === 2);
+                    team = top2[Math.floor(Math.random() * top2.length)];
+                    
+                    // Randomly decide pathway for first top-2 team
+                    const firstPathway = Math.random() < 0.5 ? pathway1 : pathway2;
+                    availableGroups = getAvailableGroups(team).filter(g => firstPathway.includes(g));
+                    
+                    if (availableGroups.length === 0) {
+                        handleDrawError(team, 'No valid groups for top-ranked team');
+                        return;
+                    }
+                    
+                    selectedGroup = availableGroups[Math.floor(Math.random() * availableGroups.length)];
+                    
+                } else if (pot1DrawnTeams.length === 1 && pot1DrawnTeams.some(t => t.rank === 1 || t.rank === 2)) {
+                    // Draw the other top-2 team in opposite pathway
+                    const top2 = remainingTeams.filter(t => t.rank === 1 || t.rank === 2);
+                    team = top2[0];
+                    
+                    // Determine which pathway the first top-2 team was placed in
+                    const firstTop2 = pot1DrawnTeams.find(t => t.rank === 1 || t.rank === 2);
+                    const oppositePathway = pathway1.includes(firstTop2.group) ? pathway2 : pathway1;
+                    
+                    availableGroups = getAvailableGroups(team).filter(g => oppositePathway.includes(g));
+                    
+                    if (availableGroups.length === 0) {
+                        handleDrawError(team, 'No valid groups in opposite pathway');
+                        return;
+                    }
+                    
+                    selectedGroup = availableGroups[Math.floor(Math.random() * availableGroups.length)];
+                    
+                } else if (!pot1DrawnTeams.some(t => t.rank === 3 || t.rank === 4)) {
+                    // Draw one of rank 3-4 teams (France or England)
+                    const rank34 = remainingTeams.filter(t => t.rank === 3 || t.rank === 4);
+                    team = rank34[Math.floor(Math.random() * rank34.length)];
+                    
+                    // Randomly decide pathway for first rank-34 team
+                    const firstPathway = Math.random() < 0.5 ? pathway1 : pathway2;
+                    availableGroups = getAvailableGroups(team).filter(g => firstPathway.includes(g));
+                    
+                    if (availableGroups.length === 0) {
+                        // Try opposite pathway if no groups available
+                        const oppositePathway = firstPathway === pathway1 ? pathway2 : pathway1;
+                        availableGroups = getAvailableGroups(team).filter(g => oppositePathway.includes(g));
+                    }
+                    
+                    if (availableGroups.length === 0) {
+                        handleDrawError(team, 'No valid groups for rank 3-4 team');
+                        return;
+                    }
+                    
+                    selectedGroup = availableGroups[Math.floor(Math.random() * availableGroups.length)];
+                    
+                } else if (pot1DrawnTeams.filter(t => t.rank === 3 || t.rank === 4).length === 1) {
+                    // Draw the other rank-34 team in opposite pathway
+                    const rank34 = remainingTeams.filter(t => t.rank === 3 || t.rank === 4);
+                    team = rank34[0];
+                    
+                    // Determine which pathway the first rank-34 team was placed in
+                    const firstRank34 = pot1DrawnTeams.find(t => t.rank === 3 || t.rank === 4);
+                    const oppositePathway = pathway1.includes(firstRank34.group) ? pathway2 : pathway1;
+                    
+                    availableGroups = getAvailableGroups(team).filter(g => oppositePathway.includes(g));
+                    
+                    if (availableGroups.length === 0) {
+                        handleDrawError(team, 'No valid groups in opposite pathway for rank 3-4');
+                        return;
+                    }
+                    
+                    selectedGroup = availableGroups[Math.floor(Math.random() * availableGroups.length)];
+                    
+                } else {
+                    // Draw remaining Pot 1 teams randomly
+                    team = remainingTeams[Math.floor(Math.random() * remainingTeams.length)];
+                    availableGroups = getAvailableGroups(team);
+                    
+                    if (availableGroups.length === 0) {
+                        handleDrawError(team, 'No valid groups available');
+                        return;
+                    }
+                    
+                    selectedGroup = availableGroups[Math.floor(Math.random() * availableGroups.length)];
+                }
+            } else {
+                // Pots 2, 3, 4 - Random draw with confederation constraints
+                team = remainingTeams[Math.floor(Math.random() * remainingTeams.length)];
+                availableGroups = getAvailableGroups(team);
+
+                if (availableGroups.length === 0) {
+                    handleDrawError(team, 'No valid groups due to confederation constraints');
+                    return;
+                }
+
+                selectedGroup = availableGroups[Math.floor(Math.random() * availableGroups.length)];
+            }
+
+            // Place team in selected group
+            placeTeamInGroup(team, selectedGroup);
+
+            // Track Pot 1 teams for pathway constraints
+            if (currentPot === 1) {
+                pot1DrawnTeams.push({ ...team, group: selectedGroup });
+            }
+
+            // Remove from available teams
+            const index = availableTeams[potName].findIndex(t => t.name === team.name);
+            availableTeams[potName].splice(index, 1);
+
+            // Update display
+            const potLabel = currentPot === 1 ? 'Pot 1' : `Pot ${currentPot}`;
+            document.getElementById('drawAnimation').innerHTML = `
+                <div class="drawing">
+                    <div style="font-size: 1.3em; margin-bottom: 10px;">${potLabel}</div>
+                    <div style="font-size: 1.8em; font-weight: bold; color: #FFD700;">${team.name}</div>
+                    <div style="font-size: 1.5em; margin-top: 10px;">→ Group ${selectedGroup}</div>
+                    <div style="font-size: 1em; margin-top: 5px; opacity: 0.8;">Position ${positionPattern[selectedGroup][`pot${currentPot}`]}</div>
+                </div>
+            `;
+            displayPots();
+            displayGroups();
+        }
+
+        function handleDrawError(team, errorMessage) {
+            console.error(`Draw error for ${team.name}: ${errorMessage}`);
+            document.getElementById('drawAnimation').innerHTML = `
+                <div class="error-message">
+                    ⚠️ Draw Error: Cannot place ${team.name}<br>
+                    Reason: ${errorMessage}<br><br>
+                    This is a constraint satisfaction issue. Please click Reset and try again.
+                </div>
+            `;
+            
+            // Stop the draw
+            if (fullDrawMode) {
+                stopFullDraw();
+            } else {
+                document.getElementById('stepBtn').style.display = 'none';
+            }
+        }
+
+        function startDraw() {
+            document.getElementById('drawBtn').style.display = 'none';
+            document.getElementById('simulationControls').style.display = 'none';
+            document.getElementById('stepBtn').style.display = 'inline-block';
+            isDrawing = true;
+            fullDrawMode = false;
+            drawNextTeam();
+        }
+
+        function startMultipleSimulations() {
+            const simCount = parseInt(document.getElementById('simCount').value);
+            
+            if (isNaN(simCount) || simCount < 1) {
+                alert('Please enter a valid number of simulations (minimum 1)');
+                return;
+            }
+            
+            if (simCount > 10000) {
+                alert('Maximum 10,000 simulations allowed');
+                return;
+            }
+            
+            // Hide controls
+            document.getElementById('drawBtn').style.display = 'none';
+            document.getElementById('simulationControls').style.display = 'none';
+            document.getElementById('resetBtn').disabled = true;
+            
+            // Reset statistics
+            simulationStats = {
+                totalSimulations: 0,
+                groupOccurrences: {},
+                isRunningSimulations: true
+            };
+            
+            // Initialize group occurrence tracking
+            Object.keys(groups).forEach(groupLetter => {
+                simulationStats.groupOccurrences[groupLetter] = {};
+            });
+            
+            // Show progress
+            document.getElementById('drawAnimation').innerHTML = `
+                <div class="progress-container">
+                    <h3>Running ${simCount.toLocaleString()} Simulations...</h3>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="progressBar" style="width: 0%">0%</div>
+                    </div>
+                    <p id="progressText">Completed: 0 / ${simCount.toLocaleString()}</p>
+                </div>
+            `;
+            
+            // Run simulations
+            runSimulationBatch(simCount, 0);
+        }
+
+        function runSimulationBatch(totalSimulations, currentCount) {
+            const batchSize = 100; // Process 100 simulations at a time
+            const remainingSimulations = totalSimulations - currentCount;
+            const thisBatchSize = Math.min(batchSize, remainingSimulations);
+            
+            for (let i = 0; i < thisBatchSize; i++) {
+                runSingleSimulation();
+                currentCount++;
+                simulationStats.totalSimulations++;
+            }
+            
+            // Update progress
+            const progress = (currentCount / totalSimulations * 100).toFixed(1);
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            
+            if (progressBar) {
+                progressBar.style.width = progress + '%';
+                progressBar.textContent = progress + '%';
+            }
+            
+            if (progressText) {
+                progressText.textContent = `Completed: ${currentCount.toLocaleString()} / ${totalSimulations.toLocaleString()}`;
+            }
+            
+            // Continue with next batch or finish
+            if (currentCount < totalSimulations) {
+                setTimeout(() => runSimulationBatch(totalSimulations, currentCount), 0);
+            } else {
+                finishSimulations();
+            }
+        }
+
+        function runSingleSimulation() {
+            // Reset groups for this simulation
+            const tempGroups = {
+                A: [], B: [], C: [], D: [], E: [], F: [],
+                G: [], H: [], I: [], J: [], K: [], L: []
+            };
+            
+            // Pre-assign hosts
+            const mexico = teams.pot1.find(t => t.name === 'Mexico');
+            const canada = teams.pot1.find(t => t.name === 'Canada');
+            const usa = teams.pot1.find(t => t.name === 'USA');
+            
+            tempGroups.A.push({ ...mexico, fromPot: 1, position: 1 });
+            tempGroups.B.push({ ...canada, fromPot: 1, position: 1 });
+            tempGroups.D.push({ ...usa, fromPot: 1, position: 1 });
+            
+            // Copy available teams
+            const tempAvailableTeams = JSON.parse(JSON.stringify(teams));
+            let tempPot1Drawn = [];
+            
+            // Draw all teams silently
+            for (let pot = 1; pot <= 4; pot++) {
+                const potName = `pot${pot}`;
+                const remainingTeams = tempAvailableTeams[potName].filter(t => !t.preassigned);
+                
+                while (remainingTeams.length > 0) {
+                    let team, selectedGroup;
+                    let attempts = 0;
+                    const maxAttempts = 1000;
+                    
+                    // Special handling for Pot 1 pathways
+                    if (pot === 1) {
+                        team = drawPot1TeamWithPathways(remainingTeams, tempPot1Drawn);
+                        if (!team) break; // Failed to draw
+                        
+                        const availableGroups = getAvailableGroupsForSimulation(team, tempGroups, pot);
+                        if (availableGroups.length === 0) break;
+                        
+                        // Apply pathway constraints for top 4
+                        if (team.rank === 1 || team.rank === 2) {
+                            if (!tempPot1Drawn.some(t => t.rank === 1 || t.rank === 2)) {
+                                const pathway = Math.random() < 0.5 ? pathway1 : pathway2;
+                                const pathwayGroups = availableGroups.filter(g => pathway.includes(g));
+                                selectedGroup = pathwayGroups.length > 0 ? 
+                                    pathwayGroups[Math.floor(Math.random() * pathwayGroups.length)] :
+                                    availableGroups[Math.floor(Math.random() * availableGroups.length)];
+                            } else {
+                                const firstTop2 = tempPot1Drawn.find(t => t.rank === 1 || t.rank === 2);
+                                const oppositePathway = pathway1.includes(firstTop2.group) ? pathway2 : pathway1;
+                                const pathwayGroups = availableGroups.filter(g => oppositePathway.includes(g));
+                                selectedGroup = pathwayGroups.length > 0 ?
+                                    pathwayGroups[Math.floor(Math.random() * pathwayGroups.length)] :
+                                    availableGroups[Math.floor(Math.random() * availableGroups.length)];
+                            }
+                        } else if (team.rank === 3 || team.rank === 4) {
+                            if (tempPot1Drawn.filter(t => t.rank === 3 || t.rank === 4).length === 0) {
+                                const pathway = Math.random() < 0.5 ? pathway1 : pathway2;
+                                const pathwayGroups = availableGroups.filter(g => pathway.includes(g));
+                                selectedGroup = pathwayGroups.length > 0 ?
+                                    pathwayGroups[Math.floor(Math.random() * pathwayGroups.length)] :
+                                    availableGroups[Math.floor(Math.random() * availableGroups.length)];
+                            } else {
+                                const firstRank34 = tempPot1Drawn.find(t => t.rank === 3 || t.rank === 4);
+                                const oppositePathway = pathway1.includes(firstRank34.group) ? pathway2 : pathway1;
+                                const pathwayGroups = availableGroups.filter(g => oppositePathway.includes(g));
+                                selectedGroup = pathwayGroups.length > 0 ?
+                                    pathwayGroups[Math.floor(Math.random() * pathwayGroups.length)] :
+                                    availableGroups[Math.floor(Math.random() * availableGroups.length)];
+                            }
+                        } else {
+                            selectedGroup = availableGroups[Math.floor(Math.random() * availableGroups.length)];
+                        }
+                        
+                        tempPot1Drawn.push({ ...team, group: selectedGroup });
+                    } else {
+                        // Pots 2-4: random selection
+                        team = remainingTeams[Math.floor(Math.random() * remainingTeams.length)];
+                        const availableGroups = getAvailableGroupsForSimulation(team, tempGroups, pot);
+                        
+                        if (availableGroups.length === 0) {
+                            // Remove this team and try another
+                            const index = remainingTeams.findIndex(t => t.name === team.name);
+                            remainingTeams.splice(index, 1);
+                            continue;
+                        }
+                        
+                        selectedGroup = availableGroups[Math.floor(Math.random() * availableGroups.length)];
+                    }
+                    
+                    // Place team
+                    const position = positionPattern[selectedGroup][`pot${pot}`];
+                    tempGroups[selectedGroup].push({ ...team, fromPot: pot, position: position });
+                    
+                    // Remove from available
+                    const index = remainingTeams.findIndex(t => t.name === team.name);
+                    if (index !== -1) remainingTeams.splice(index, 1);
+                }
+            }
+            
+            // Record this simulation's results
+            Object.keys(tempGroups).forEach(groupLetter => {
+                if (!simulationStats.groupOccurrences[groupLetter]) {
+                    simulationStats.groupOccurrences[groupLetter] = {};
+                }
+                
+                tempGroups[groupLetter].forEach(team => {
+                    const teamName = team.name;
+                    if (!simulationStats.groupOccurrences[groupLetter][teamName]) {
+                        simulationStats.groupOccurrences[groupLetter][teamName] = 0;
+                    }
+                    simulationStats.groupOccurrences[groupLetter][teamName]++;
+                });
+            });
+        }
+
+        function drawPot1TeamWithPathways(remainingTeams, drawnTeams) {
+            // Handle top 4 ranking constraints
+            const top2Drawn = drawnTeams.filter(t => t.rank === 1 || t.rank === 2).length;
+            const rank34Drawn = drawnTeams.filter(t => t.rank === 3 || t.rank === 4).length;
+            
+            if (top2Drawn === 0) {
+                const top2 = remainingTeams.filter(t => t.rank === 1 || t.rank === 2);
+                if (top2.length > 0) return top2[Math.floor(Math.random() * top2.length)];
+            } else if (top2Drawn === 1) {
+                const top2 = remainingTeams.filter(t => t.rank === 1 || t.rank === 2);
+                if (top2.length > 0) return top2[0];
+            } else if (rank34Drawn === 0) {
+                const rank34 = remainingTeams.filter(t => t.rank === 3 || t.rank === 4);
+                if (rank34.length > 0) return rank34[Math.floor(Math.random() * rank34.length)];
+            } else if (rank34Drawn === 1) {
+                const rank34 = remainingTeams.filter(t => t.rank === 3 || t.rank === 4);
+                if (rank34.length > 0) return rank34[0];
+            }
+            
+            // Random for others
+            return remainingTeams[Math.floor(Math.random() * remainingTeams.length)];
+        }
+
+        function getAvailableGroupsForSimulation(team, tempGroups, pot) {
+            const available = [];
+            
+            Object.keys(tempGroups).forEach(groupLetter => {
+                const group = tempGroups[groupLetter];
+                const expectedPosition = positionPattern[groupLetter][`pot${pot}`];
+                
+                // Check if position already filled
+                if (group.some(t => t.position === expectedPosition)) return;
+                
+                // Check confederation rules
+                if (team.conf === 'MULTI' && team.playoffConfs) {
+                    // For multi-confederation placeholders, check all possible confederations
+                    let canPlace = true;
+                    for (const possibleConf of team.playoffConfs) {
+                        if (possibleConf !== 'UEFA' && group.some(t => {
+                            if (t.conf === possibleConf) return true;
+                            if (t.conf === 'MULTI' && t.playoffConfs && t.playoffConfs.includes(possibleConf)) return true;
+                            return false;
+                        })) {
+                            canPlace = false;
+                            break;
+                        }
+                    }
+                    if (!canPlace) return;
+                } else if (team.conf !== 'UEFA') {
+                    // Non-UEFA: cannot have same confederation
+                    if (group.some(t => {
+                        if (t.conf === team.conf) return true;
+                        if (t.conf === 'MULTI' && t.playoffConfs && t.playoffConfs.includes(team.conf)) return true;
+                        return false;
+                    })) {
+                        return;
+                    }
+                } else {
+                    // UEFA: max 2 per group
+                    const uefaCount = group.filter(t => t.conf === 'UEFA').length;
+                    if (uefaCount >= 2) return;
+                }
+                
+                available.push(groupLetter);
+            });
+            
+            return available;
+        }
+
+        function finishSimulations() {
+            simulationStats.isRunningSimulations = false;
+            
+            // Display results
+            displaySimulationStatistics();
+            
+            // Show most likely draw in groups
+            displayMostLikelyDraw();
+            
+            // Re-enable controls
+            document.getElementById('resetBtn').disabled = false;
+            document.getElementById('knockoutBtn').style.display = 'inline-block';
+            // Re-show draw controls for next simulation
+            document.getElementById('drawBtn').style.display = 'inline-block';
+            document.getElementById('simulationControls').style.display = 'inline-block';
+            
+            document.getElementById('drawAnimation').innerHTML = `
+                <div style="text-align: center; padding: 20px; background: rgba(0,208,132,0.2); border-radius: 10px;">
+                    <h3 style="color: #FFD700;">✅ ${simulationStats.totalSimulations.toLocaleString()} Simulations Complete!</h3>
+                    <p style="margin-top: 10px;">Scroll down to see probability statistics and most likely draw outcome.</p>
+                </div>
+            `;
+        }
+
+        function displayMostLikelyDraw() {
+            // Clear current groups display
+            groups = {
+                A: [], B: [], C: [], D: [], E: [], F: [],
+                G: [], H: [], I: [], J: [], K: [], L: []
+            };
+            
+            // For each group, select the most likely team
+            Object.keys(simulationStats.groupOccurrences).forEach(groupLetter => {
+                const teamStats = simulationStats.groupOccurrences[groupLetter];
+                const sortedTeams = Object.entries(teamStats)
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 4); // Top 4 most likely teams
+                
+                sortedTeams.forEach(([teamName, count], index) => {
+                    // Find the full team object
+                    let fullTeam = null;
+                    for (const pot of Object.values(teams)) {
+                        const found = pot.find(t => t.name === teamName);
+                        if (found) {
+                            fullTeam = { ...found };
+                            break;
+                        }
+                    }
+                    
+                    if (fullTeam) {
+                        fullTeam.probability = (count / simulationStats.totalSimulations * 100).toFixed(1);
+                        fullTeam.occurrences = count;
+                        fullTeam.position = index + 1; // Assign position based on likelihood
+                        groups[groupLetter].push(fullTeam);
+                    }
+                });
+            });
+            
+            displayGroups();
+        }
+
+        function displaySimulationStatistics() {
+            const container = document.getElementById('simulationStats');
+            const content = document.getElementById('statsContent');
+            
+            container.style.display = 'block';
+            
+            let html = `
+                <div class="stats-summary">
+                    <h3>Total Simulations: ${simulationStats.totalSimulations.toLocaleString()}</h3>
+                    <p>Below shows the probability of each team appearing in each group</p>
+                </div>
+                <div class="stats-grid">
+            `;
+            
+            Object.keys(simulationStats.groupOccurrences).forEach(groupLetter => {
+                const teamStats = simulationStats.groupOccurrences[groupLetter];
+                const sortedTeams = Object.entries(teamStats)
+                    .sort((a, b) => b[1] - a[1]);
+                
+                html += `
+                    <div class="group-stats">
+                        <h4>Group ${groupLetter}</h4>
+                `;
+                
+                sortedTeams.forEach(([teamName, count], index) => {
+                    const percentage = (count / simulationStats.totalSimulations * 100).toFixed(1);
+                    const isMostLikely = index < 4;
+                    
+                    html += `
+                        <div class="team-probability">
+                            <span class="team-name">${teamName}${isMostLikely ? '<span class="most-likely-badge">Top 4</span>' : ''}</span>
+                            <span class="probability">${percentage}%</span>
+                        </div>
+                        <div class="probability-bar">
+                            <div class="probability-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            });
+            
+            html += `</div>`;
+            
+            content.innerHTML = html;
+        }
+
+        function stopFullDraw() {
+            // This function is no longer used but kept for compatibility
+            fullDrawMode = false;
+        }
+
+        function automaticDraw() {
+            if (currentPot > 4) {
+                return;
+            }
+
+            drawNextTeam();
+            
+            if (currentPot <= 4) {
+                setTimeout(automaticDraw, 800);
+            }
+        }
+
+        // Knockout Stage Functions
+        function startKnockoutStage() {
+            // Hide group stage elements
+            document.getElementById('potsDisplay').style.display = 'none';
+            document.getElementById('drawAnimation').style.display = 'none';
+            document.getElementById('drawBtn').style.display = 'none';
+            document.getElementById('fullDrawBtn').style.display = 'none';
+            document.getElementById('knockoutBtn').style.display = 'none';
+            document.getElementById('stepBtn').style.display = 'none';
+            
+            // Show knockout stage
+            document.getElementById('knockoutStage').style.display = 'block';
+            document.getElementById('groupStandingsSection').style.display = 'block';
+            
+            // Initialize group standings selection
+            displayGroupStandingsSelection();
+        }
+
+        function displayGroupStandingsSelection() {
+            const container = document.getElementById('groupStandingsDisplay');
+            container.innerHTML = '';
+            
+            // Add instruction banner
+            const banner = document.createElement('div');
+            banner.style.background = 'rgba(255,215,0,0.2)';
+            banner.style.padding = '20px';
+            banner.style.borderRadius = '10px';
+            banner.style.marginBottom = '20px';
+            banner.style.textAlign = 'center';
+            banner.style.border = '2px solid #FFD700';
+            banner.innerHTML = `
+                <h3 style="margin: 0 0 10px 0; color: #FFD700;">⚠️ Important: Third Place Selections</h3>
+                <p style="margin: 0; font-size: 1.1em;">You can only select <strong>8 third-place teams</strong> (they will advance to knockout).</p>
+                <p style="margin: 5px 0 0 0; font-size: 0.95em; opacity: 0.9;">Selected 3rd place teams: <strong><span id="thirdPlaceCount" style="color: #FFD700;">0</span> / 8</strong></p>
+            `;
+            container.appendChild(banner);
+            
+            const gridDiv = document.createElement('div');
+            gridDiv.style.display = 'grid';
+            gridDiv.style.gridTemplateColumns = 'repeat(auto-fit, minmax(300px, 1fr))';
+            gridDiv.style.gap = '20px';
+            
+            Object.keys(groups).forEach(groupLetter => {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'standings-group';
+                groupDiv.id = `standings-group-${groupLetter}`;
+                
+                const header = document.createElement('div');
+                header.style.display = 'flex';
+                header.style.justifyContent = 'space-between';
+                header.style.alignItems = 'center';
+                header.style.marginBottom = '15px';
+                
+                const title = document.createElement('h4');
+                title.textContent = `Group ${groupLetter}`;
+                title.style.margin = '0';
+                header.appendChild(title);
+                
+                const resetBtn = document.createElement('button');
+                resetBtn.textContent = '🔄 Reset';
+                resetBtn.style.padding = '5px 10px';
+                resetBtn.style.fontSize = '0.9em';
+                resetBtn.style.background = '#e74c3c';
+                resetBtn.style.border = 'none';
+                resetBtn.style.borderRadius = '5px';
+                resetBtn.style.color = 'white';
+                resetBtn.style.cursor = 'pointer';
+                resetBtn.onclick = () => resetGroupSelection(groupLetter);
+                header.appendChild(resetBtn);
+                
+                groupDiv.appendChild(header);
+                
+                const instructionText = document.createElement('p');
+                instructionText.style.fontSize = '0.9em';
+                instructionText.style.opacity = '0.8';
+                instructionText.style.marginBottom = '10px';
+                instructionText.innerHTML = '<strong>Click:</strong> 1st → 2nd → 3rd (if available)';
+                groupDiv.appendChild(instructionText);
+                
+                const groupTeams = [...groups[groupLetter]].sort((a, b) => a.position - b.position);
+                
+                const teamsContainer = document.createElement('div');
+                teamsContainer.id = `teams-container-${groupLetter}`;
+                
+                groupTeams.forEach(team => {
+                    const teamDiv = createClickableTeam(team, groupLetter);
+                    teamsContainer.appendChild(teamDiv);
+                });
+                
+                groupDiv.appendChild(teamsContainer);
+                
+                // Selection status display
+                const statusDiv = document.createElement('div');
+                statusDiv.id = `status-${groupLetter}`;
+                statusDiv.style.marginTop = '15px';
+                statusDiv.style.padding = '10px';
+                statusDiv.style.background = 'rgba(255,255,255,0.1)';
+                statusDiv.style.borderRadius = '5px';
+                statusDiv.style.fontSize = '0.9em';
+                statusDiv.innerHTML = `
+                    <div><strong>1st:</strong> <span id="first-${groupLetter}">Not selected</span></div>
+                    <div><strong>2nd:</strong> <span id="second-${groupLetter}">Not selected</span></div>
+                    <div><strong>3rd:</strong> <span id="third-${groupLetter}">Not selected</span></div>
+                `;
+                groupDiv.appendChild(statusDiv);
+                
+                gridDiv.appendChild(groupDiv);
+            });
+            
+            container.appendChild(gridDiv);
+            
+            // Initialize selection tracking
+            if (!window.groupSelections) {
+                window.groupSelections = {};
+                Object.keys(groups).forEach(groupLetter => {
+                    window.groupSelections[groupLetter] = {
+                        first: null,
+                        second: null,
+                        third: null
+                    };
+                });
+            }
+            
+            // Initialize third place counter
+            window.thirdPlaceCount = 0;
+        }
+
+        function createClickableTeam(team, groupLetter) {
+            const div = document.createElement('div');
+            div.className = 'clickable-team';
+            div.id = `team-${groupLetter}-${team.name.replace(/\s+/g, '-')}`;
+            div.style.padding = '10px';
+            div.style.margin = '5px 0';
+            div.style.background = 'rgba(255,255,255,0.1)';
+            div.style.borderRadius = '5px';
+            div.style.cursor = 'pointer';
+            div.style.transition = 'all 0.3s';
+            div.style.border = '2px solid transparent';
+            div.style.display = 'flex';
+            div.style.justifyContent = 'space-between';
+            div.style.alignItems = 'center';
+            
+            const nameSpan = document.createElement('span');
+            nameSpan.textContent = team.name;
+            div.appendChild(nameSpan);
+            
+            const badgeSpan = document.createElement('span');
+            badgeSpan.className = 'selection-badge';
+            badgeSpan.style.padding = '3px 8px';
+            badgeSpan.style.borderRadius = '3px';
+            badgeSpan.style.fontSize = '0.85em';
+            badgeSpan.style.fontWeight = 'bold';
+            badgeSpan.style.display = 'none';
+            div.appendChild(badgeSpan);
+            
+            div.onclick = () => selectTeamForPosition(team, groupLetter);
+            
+            div.onmouseenter = () => {
+                if (!div.classList.contains('selected')) {
+                    div.style.background = 'rgba(255,255,255,0.2)';
+                }
+            };
+            
+            div.onmouseleave = () => {
+                if (!div.classList.contains('selected')) {
+                    div.style.background = 'rgba(255,255,255,0.1)';
+                }
+            };
+            
+            return div;
+        }
+
+        function countThirdPlaceSelections() {
+            let count = 0;
+            Object.keys(window.groupSelections).forEach(groupLetter => {
+                if (window.groupSelections[groupLetter].third) {
+                    count++;
+                }
+            });
+            return count;
+        }
+
+        function updateThirdPlaceCounter() {
+            const count = countThirdPlaceSelections();
+            window.thirdPlaceCount = count;
+            const counterElement = document.getElementById('thirdPlaceCount');
+            if (counterElement) {
+                counterElement.textContent = count;
+                counterElement.style.color = count > 8 ? '#e74c3c' : '#FFD700';
+            }
+        }
+
+        function selectTeamForPosition(team, groupLetter) {
+            const selections = window.groupSelections[groupLetter];
+            const teamId = `team-${groupLetter}-${team.name.replace(/\s+/g, '-')}`;
+            const teamDiv = document.getElementById(teamId);
+            
+            // Check if team is already selected
+            if (selections.first?.name === team.name) {
+                // Deselect first, shift others up
+                selections.first = selections.second;
+                selections.second = selections.third;
+                selections.third = null;
+            } else if (selections.second?.name === team.name) {
+                // Deselect second, shift third up
+                selections.second = selections.third;
+                selections.third = null;
+            } else if (selections.third?.name === team.name) {
+                // Deselect third
+                selections.third = null;
+            } else {
+                // New selection - add to next available position
+                if (!selections.first) {
+                    selections.first = team;
+                } else if (!selections.second) {
+                    selections.second = team;
+                } else if (!selections.third) {
+                    // Check if we can still select third place teams
+                    const currentThirdCount = countThirdPlaceSelections();
+                    if (currentThirdCount >= 8) {
+                        alert('⚠️ Maximum 8 third-place teams can advance to knockout stage!\n\nYou have already selected 8 third-place teams. Please deselect one before selecting another.');
+                        return;
+                    }
+                    selections.third = team;
+                } else {
+                    // All positions filled - replace third only if limit not exceeded
+                    const currentThirdCount = countThirdPlaceSelections();
+                    if (currentThirdCount >= 8 && !selections.third) {
+                        alert('⚠️ Maximum 8 third-place teams can advance to knockout stage!\n\nYou have already selected 8 third-place teams. Please deselect one before selecting another.');
+                        return;
+                    }
+                    selections.third = team;
+                }
+            }
+            
+            // Update visual display
+            updateGroupSelectionDisplay(groupLetter);
+            updateThirdPlaceCounter();
+        }
+
+        function updateGroupSelectionDisplay(groupLetter) {
+            const selections = window.groupSelections[groupLetter];
+            const teamsContainer = document.getElementById(`teams-container-${groupLetter}`);
+            
+            // Reset all team visuals
+            const allTeams = teamsContainer.querySelectorAll('.clickable-team');
+            allTeams.forEach(teamDiv => {
+                teamDiv.style.background = 'rgba(255,255,255,0.1)';
+                teamDiv.style.border = '2px solid transparent';
+                teamDiv.classList.remove('selected');
+                const badge = teamDiv.querySelector('.selection-badge');
+                badge.style.display = 'none';
+            });
+            
+            // Apply selection visuals
+            if (selections.first) {
+                const firstDiv = document.getElementById(`team-${groupLetter}-${selections.first.name.replace(/\s+/g, '-')}`);
+                if (firstDiv) {
+                    firstDiv.style.background = 'rgba(255,215,0,0.3)';
+                    firstDiv.style.border = '2px solid #FFD700';
+                    firstDiv.classList.add('selected');
+                    const badge = firstDiv.querySelector('.selection-badge');
+                    badge.textContent = '1st';
+                    badge.style.background = '#FFD700';
+                    badge.style.color = '#000';
+                    badge.style.display = 'inline-block';
+                }
+                document.getElementById(`first-${groupLetter}`).innerHTML = `<strong style="color: #FFD700;">${selections.first.name}</strong>`;
+            } else {
+                document.getElementById(`first-${groupLetter}`).textContent = 'Not selected';
+            }
+            
+            if (selections.second) {
+                const secondDiv = document.getElementById(`team-${groupLetter}-${selections.second.name.replace(/\s+/g, '-')}`);
+                if (secondDiv) {
+                    secondDiv.style.background = 'rgba(192,192,192,0.3)';
+                    secondDiv.style.border = '2px solid #C0C0C0';
+                    secondDiv.classList.add('selected');
+                    const badge = secondDiv.querySelector('.selection-badge');
+                    badge.textContent = '2nd';
+                    badge.style.background = '#C0C0C0';
+                    badge.style.color = '#000';
+                    badge.style.display = 'inline-block';
+                }
+                document.getElementById(`second-${groupLetter}`).innerHTML = `<strong style="color: #C0C0C0;">${selections.second.name}</strong>`;
+            } else {
+                document.getElementById(`second-${groupLetter}`).textContent = 'Not selected';
+            }
+            
+            if (selections.third) {
+                const thirdDiv = document.getElementById(`team-${groupLetter}-${selections.third.name.replace(/\s+/g, '-')}`);
+                if (thirdDiv) {
+                    thirdDiv.style.background = 'rgba(205,127,50,0.3)';
+                    thirdDiv.style.border = '2px solid #CD7F32';
+                    thirdDiv.classList.add('selected');
+                    const badge = thirdDiv.querySelector('.selection-badge');
+                    badge.textContent = '3rd ✓';
+                    badge.style.background = '#CD7F32';
+                    badge.style.color = '#fff';
+                    badge.style.display = 'inline-block';
+                }
+                document.getElementById(`third-${groupLetter}`).innerHTML = `<strong style="color: #CD7F32;">${selections.third.name} ✓</strong>`;
+            } else {
+                document.getElementById(`third-${groupLetter}`).textContent = 'Not selected';
+            }
+        }
+
+        function resetGroupSelection(groupLetter) {
+            window.groupSelections[groupLetter] = {
+                first: null,
+                second: null,
+                third: null
+            };
+            updateGroupSelectionDisplay(groupLetter);
+            updateThirdPlaceCounter();
+        }
+
+        function confirmGroupStandings() {
+            // Validate all groups have first and second place
+            const standings = { first: [], second: [], third: [] };
+            
+            for (const groupLetter of Object.keys(groups)) {
+                const selections = window.groupSelections[groupLetter];
+                
+                if (!selections.first || !selections.second) {
+                    alert(`Please select at least 1st and 2nd place for Group ${groupLetter}`);
+                    return;
+                }
+                
+                standings.first.push({ ...selections.first, group: groupLetter, position: '1st' });
+                standings.second.push({ ...selections.second, group: groupLetter, position: '2nd' });
+                
+                if (selections.third) {
+                    standings.third.push({ ...selections.third, group: groupLetter, position: '3rd' });
+                }
+            }
+            
+            // Validate exactly 8 third-place teams
+            if (standings.third.length !== 8) {
+                alert(`⚠️ You must select exactly 8 third-place teams to advance!\n\nCurrently selected: ${standings.third.length}\nRequired: 8\n\nPlease ${standings.third.length < 8 ? 'select ' + (8 - standings.third.length) + ' more' : 'deselect ' + (standings.third.length - 8)} third-place team${standings.third.length === 7 || standings.third.length === 9 ? '' : 's'}.`);
+                return;
+            }
+            
+            // Show which groups have advancing third place teams
+            const advancingGroups = standings.third.map(t => t.group).sort();
+            console.log('Third place teams advancing from groups:', advancingGroups.join(', '));
+            
+            knockoutStage.groupStandings = standings;
+            knockoutStage.bestThirds = standings.third;
+            
+            // Generate Round of 32 matchups
+            generateRoundOf32();
+            
+            // Hide standings selection, show bracket
+            document.getElementById('groupStandingsSection').style.display = 'none';
+            document.getElementById('knockoutBracketSection').style.display = 'block';
+            
+            currentKnockoutRound = 'r32';
+            displayKnockoutBracket();
+        }
+
+        function generateRoundOf32() {
+            // FIFA World Cup 2026 bracket structure
+            // 16 matches in Round of 32
+            const first = knockoutStage.groupStandings.first;
+            const second = knockoutStage.groupStandings.second;
+            const third = knockoutStage.bestThirds;
+            
+            // Simplified bracket (actual FIFA bracket is more complex)
+            // Match group winners vs runners-up and best thirds
+            knockoutStage.roundOf32 = [
+                { id: 'M1', team1: first[0], team2: second[3], winner: null }, // A1 vs D2
+                { id: 'M2', team1: first[2], team2: second[1], winner: null }, // C1 vs B2
+                { id: 'M3', team1: first[1], team2: second[2], winner: null }, // B1 vs C2
+                { id: 'M4', team1: first[3], team2: second[0], winner: null }, // D1 vs A2
+                { id: 'M5', team1: first[4], team2: second[7], winner: null }, // E1 vs H2
+                { id: 'M6', team1: first[6], team2: second[5], winner: null }, // G1 vs F2
+                { id: 'M7', team1: first[5], team2: second[6], winner: null }, // F1 vs G2
+                { id: 'M8', team1: first[7], team2: second[4], winner: null }, // H1 vs E2
+                { id: 'M9', team1: first[8], team2: third[0], winner: null }, // I1 vs 3rd-A
+                { id: 'M10', team1: first[10], team2: third[1], winner: null }, // K1 vs 3rd-B
+                { id: 'M11', team1: first[9], team2: third[2], winner: null }, // J1 vs 3rd-C
+                { id: 'M12', team1: first[11], team2: third[3], winner: null }, // L1 vs 3rd-D
+                { id: 'M13', team1: second[8], team2: third[4], winner: null }, // I2 vs 3rd-E
+                { id: 'M14', team1: second[10], team2: third[5], winner: null }, // K2 vs 3rd-F
+                { id: 'M15', team1: second[9], team2: third[6], winner: null }, // J2 vs 3rd-G
+                { id: 'M16', team1: second[11], team2: third[7], winner: null }, // L2 vs 3rd-H
+            ];
+        }
+
+        function displayKnockoutBracket() {
+            const container = document.getElementById('knockoutBracketDisplay');
+            container.innerHTML = '';
+            
+            if (currentKnockoutRound === 'r32') {
+                displayRound('Round of 32', knockoutStage.roundOf32, container, selectR32Winner);
+            } else if (currentKnockoutRound === 'r16') {
+                displayRound('Round of 16', knockoutStage.roundOf16, container, selectR16Winner);
+            } else if (currentKnockoutRound === 'qf') {
+                displayRound('Quarter Finals', knockoutStage.quarterFinals, container, selectQFWinner);
+            } else if (currentKnockoutRound === 'sf') {
+                displayRound('Semi Finals', knockoutStage.semiFinals, container, selectSFWinner);
+            } else if (currentKnockoutRound === 'third') {
+                displayThirdPlaceMatch(container);
+            } else if (currentKnockoutRound === 'final') {
+                displayFinalMatch(container);
+            }
+        }
+
+        function displayRound(title, matches, container, selectWinnerFn) {
+            const roundDiv = document.createElement('div');
+            roundDiv.className = 'round-section';
+            
+            const titleElem = document.createElement('h3');
+            titleElem.textContent = title;
+            roundDiv.appendChild(titleElem);
+            
+            const matchesGrid = document.createElement('div');
+            matchesGrid.className = 'matches-grid';
+            matchesGrid.style.gridTemplateColumns = 'repeat(auto-fit, minmax(300px, 1fr))';
+            
+            matches.forEach(match => {
+                const matchCard = createMatchCard(match, selectWinnerFn);
+                matchesGrid.appendChild(matchCard);
+            });
+            
+            roundDiv.appendChild(matchesGrid);
+            container.appendChild(roundDiv);
+            
+            // Add advance button if all matches decided
+            if (matches.every(m => m.winner)) {
+                const advanceBtn = document.createElement('button');
+                advanceBtn.textContent = `✓ Advance to Next Round`;
+                advanceBtn.style.margin = '20px auto';
+                advanceBtn.style.display = 'block';
+                advanceBtn.style.padding = '15px 40px';
+                advanceBtn.style.fontSize = '1.2em';
+                advanceBtn.onclick = advanceToNextRound;
+                roundDiv.appendChild(advanceBtn);
+            }
+        }
+
+        function createMatchCard(match, selectWinnerFn) {
+            const card = document.createElement('div');
+            card.className = 'match-card';
+            if (match.winner) card.classList.add('completed');
+            
+            const header = document.createElement('div');
+            header.className = 'match-header';
+            header.textContent = match.id;
+            card.appendChild(header);
+            
+            const teamsDiv = document.createElement('div');
+            teamsDiv.className = 'match-teams';
+            
+            // Team 1
+            const team1Div = createTeamDiv(match.team1, match.winner?.name === match.team1.name, () => {
+                if (!match.winner) selectWinnerFn(match.id, match.team1);
+            });
+            teamsDiv.appendChild(team1Div);
+            
+            // Team 2
+            const team2Div = createTeamDiv(match.team2, match.winner?.name === match.team2.name, () => {
+                if (!match.winner) selectWinnerFn(match.id, match.team2);
+            });
+            teamsDiv.appendChild(team2Div);
+            
+            card.appendChild(teamsDiv);
+            return card;
+        }
+
+        function createTeamDiv(team, isWinner, onClickFn) {
+            const div = document.createElement('div');
+            div.className = 'match-team';
+            if (isWinner) div.classList.add('selected');
+            if (!isWinner && onClickFn) {
+                div.onclick = onClickFn;
+            } else if (isWinner) {
+                div.style.cursor = 'default';
+            }
+            
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'match-team-name';
+            nameSpan.textContent = team.name;
+            div.appendChild(nameSpan);
+            
+            const badge = document.createElement('span');
+            badge.className = `match-team-badge confederation-badge ${team.conf.toLowerCase()}`;
+            badge.textContent = team.conf === 'MULTI' ? 'PLAYOFF' : team.conf;
+            div.appendChild(badge);
+            
+            if (isWinner) {
+                const winnerBadge = document.createElement('span');
+                winnerBadge.textContent = '✓ Winner';
+                winnerBadge.style.marginLeft = '10px';
+                winnerBadge.style.color = '#00d084';
+                winnerBadge.style.fontWeight = 'bold';
+                div.appendChild(winnerBadge);
+            }
+            
+            return div;
+        }
+
+        function selectR32Winner(matchId, winner) {
+            const match = knockoutStage.roundOf32.find(m => m.id === matchId);
+            match.winner = winner;
+            displayKnockoutBracket();
+        }
+
+        function selectR16Winner(matchId, winner) {
+            const match = knockoutStage.roundOf16.find(m => m.id === matchId);
+            match.winner = winner;
+            displayKnockoutBracket();
+        }
+
+        function selectQFWinner(matchId, winner) {
+            const match = knockoutStage.quarterFinals.find(m => m.id === matchId);
+            match.winner = winner;
+            displayKnockoutBracket();
+        }
+
+        function selectSFWinner(matchId, winner) {
+            const match = knockoutStage.semiFinals.find(m => m.id === matchId);
+            match.winner = winner;
+            displayKnockoutBracket();
+        }
+
+        function advanceToNextRound() {
+            if (currentKnockoutRound === 'r32') {
+                // Generate Round of 16
+                knockoutStage.roundOf16 = [
+                    { id: 'R16-1', team1: knockoutStage.roundOf32[0].winner, team2: knockoutStage.roundOf32[1].winner, winner: null },
+                    { id: 'R16-2', team1: knockoutStage.roundOf32[2].winner, team2: knockoutStage.roundOf32[3].winner, winner: null },
+                    { id: 'R16-3', team1: knockoutStage.roundOf32[4].winner, team2: knockoutStage.roundOf32[5].winner, winner: null },
+                    { id: 'R16-4', team1: knockoutStage.roundOf32[6].winner, team2: knockoutStage.roundOf32[7].winner, winner: null },
+                    { id: 'R16-5', team1: knockoutStage.roundOf32[8].winner, team2: knockoutStage.roundOf32[9].winner, winner: null },
+                    { id: 'R16-6', team1: knockoutStage.roundOf32[10].winner, team2: knockoutStage.roundOf32[11].winner, winner: null },
+                    { id: 'R16-7', team1: knockoutStage.roundOf32[12].winner, team2: knockoutStage.roundOf32[13].winner, winner: null },
+                    { id: 'R16-8', team1: knockoutStage.roundOf32[14].winner, team2: knockoutStage.roundOf32[15].winner, winner: null },
+                ];
+                currentKnockoutRound = 'r16';
+            } else if (currentKnockoutRound === 'r16') {
+                // Generate Quarter Finals
+                knockoutStage.quarterFinals = [
+                    { id: 'QF-1', team1: knockoutStage.roundOf16[0].winner, team2: knockoutStage.roundOf16[1].winner, winner: null },
+                    { id: 'QF-2', team1: knockoutStage.roundOf16[2].winner, team2: knockoutStage.roundOf16[3].winner, winner: null },
+                    { id: 'QF-3', team1: knockoutStage.roundOf16[4].winner, team2: knockoutStage.roundOf16[5].winner, winner: null },
+                    { id: 'QF-4', team1: knockoutStage.roundOf16[6].winner, team2: knockoutStage.roundOf16[7].winner, winner: null },
+                ];
+                currentKnockoutRound = 'qf';
+            } else if (currentKnockoutRound === 'qf') {
+                // Generate Semi Finals
+                knockoutStage.semiFinals = [
+                    { id: 'SF-1', team1: knockoutStage.quarterFinals[0].winner, team2: knockoutStage.quarterFinals[1].winner, winner: null },
+                    { id: 'SF-2', team1: knockoutStage.quarterFinals[2].winner, team2: knockoutStage.quarterFinals[3].winner, winner: null },
+                ];
+                currentKnockoutRound = 'sf';
+            } else if (currentKnockoutRound === 'sf') {
+                // Generate Third Place and Final
+                const sf1Loser = knockoutStage.semiFinals[0].team1.name === knockoutStage.semiFinals[0].winner.name ? 
+                    knockoutStage.semiFinals[0].team2 : knockoutStage.semiFinals[0].team1;
+                const sf2Loser = knockoutStage.semiFinals[1].team1.name === knockoutStage.semiFinals[1].winner.name ? 
+                    knockoutStage.semiFinals[1].team2 : knockoutStage.semiFinals[1].team1;
+                
+                knockoutStage.thirdPlace = {
+                    id: 'Third Place',
+                    team1: sf1Loser,
+                    team2: sf2Loser,
+                    winner: null
+                };
+                
+                currentKnockoutRound = 'third';
+            } else if (currentKnockoutRound === 'third') {
+                knockoutStage.final = {
+                    id: 'Final',
+                    team1: knockoutStage.semiFinals[0].winner,
+                    team2: knockoutStage.semiFinals[1].winner,
+                    winner: null
+                };
+                currentKnockoutRound = 'final';
+            } else if (currentKnockoutRound === 'final') {
+                // Tournament complete - show winners
+                knockoutStage.winner = knockoutStage.final.winner;
+                knockoutStage.runnerUp = knockoutStage.final.team1.name === knockoutStage.final.winner.name ? 
+                    knockoutStage.final.team2 : knockoutStage.final.team1;
+                knockoutStage.third = knockoutStage.thirdPlace.winner;
+                knockoutStage.fourth = knockoutStage.thirdPlace.team1.name === knockoutStage.thirdPlace.winner.name ? 
+                    knockoutStage.thirdPlace.team2 : knockoutStage.thirdPlace.team1;
+                
+                displayTournamentWinners();
+                return;
+            }
+            
+            displayKnockoutBracket();
+        }
+
+        function displayThirdPlaceMatch(container) {
+            displayRound('Third Place Match', [knockoutStage.thirdPlace], container, (matchId, winner) => {
+                knockoutStage.thirdPlace.winner = winner;
+                displayKnockoutBracket();
+            });
+        }
+
+        function displayFinalMatch(container) {
+            displayRound('🏆 FINAL 🏆', [knockoutStage.final], container, (matchId, winner) => {
+                knockoutStage.final.winner = winner;
+                displayKnockoutBracket();
+            });
+        }
+
+        function displayTournamentWinners() {
+            const container = document.getElementById('knockoutBracketDisplay');
+            container.innerHTML = '';
+            
+            const winnerDiv = document.createElement('div');
+            winnerDiv.className = 'winner-display';
+            
+            const title = document.createElement('h2');
+            title.textContent = '🏆 FIFA WORLD CUP 2026 CHAMPIONS 🏆';
+            winnerDiv.appendChild(title);
+            
+            const champion = document.createElement('div');
+            champion.style.fontSize = '2.5em';
+            champion.style.fontWeight = 'bold';
+            champion.style.marginTop = '20px';
+            champion.textContent = knockoutStage.winner.name.toUpperCase();
+            winnerDiv.appendChild(champion);
+            
+            const podium = document.createElement('div');
+            podium.className = 'podium';
+            
+            const places = [
+                { place: 'first', label: '🥇 Champion', team: knockoutStage.winner },
+                { place: 'second', label: '🥈 Runner-Up', team: knockoutStage.runnerUp },
+                { place: 'third', label: '🥉 Third Place', team: knockoutStage.third },
+                { place: 'fourth', label: '4th Place', team: knockoutStage.fourth }
+            ];
+            
+            places.forEach(p => {
+                const placeDiv = document.createElement('div');
+                placeDiv.className = `podium-place ${p.place}`;
+                placeDiv.innerHTML = `
+                    <div style="font-weight: bold; margin-bottom: 10px;">${p.label}</div>
+                    <div style="font-size: 1.2em;">${p.team.name}</div>
+                `;
+                podium.appendChild(placeDiv);
+            });
+            
+            winnerDiv.appendChild(podium);
+            container.appendChild(winnerDiv);
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            resetDraw();
+        };
+    </script>
+</body>
+</html>
